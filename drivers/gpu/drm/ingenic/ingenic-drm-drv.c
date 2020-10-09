@@ -201,12 +201,12 @@ static void ingenic_drm_crtc_update_timings(struct ingenic_drm *priv,
 	vpe = mode->vsync_end - mode->vsync_start;
 	vds = mode->vtotal - mode->vsync_start;
 	vde = vds + mode->vdisplay;
-	vt = vde + mode->vsync_start - mode->vdisplay;
+	vt = mode->vtotal;
 
 	hpe = mode->hsync_end - mode->hsync_start;
 	hds = mode->htotal - mode->hsync_start;
 	hde = hds + mode->hdisplay;
-	ht = hde + mode->hsync_start - mode->hdisplay;
+	ht = mode->htotal;
 
 	regmap_write(priv->map, JZ_REG_LCD_VSYNC,
 		     0 << JZ_LCD_VSYNC_VPS_OFFSET |
