@@ -263,7 +263,7 @@ static int nv3052c_prepare(struct drm_panel *panel)
 	gpiod_set_value_cansleep(priv->reset_gpio, 1);
 	usleep_range(10, 1000);
 	gpiod_set_value_cansleep(priv->reset_gpio, 0);
-	usleep_range(5000, 20000);
+	usleep_range(20000, 30000);
 
 	for (i = 0; i < ARRAY_SIZE(nv3052c_regs); i++) {
 		err = mipi_dsi_dcs_write(priv->dsi, nv3052c_regs[i].cmd,
@@ -273,14 +273,14 @@ static int nv3052c_prepare(struct drm_panel *panel)
 			goto err_disable_regulator;
 		}
 	}
+	
+	msleep(95);
 
 	err = mipi_dsi_dcs_exit_sleep_mode(priv->dsi);
 	if (err) {
 		dev_err(panel->dev, "Unable to exit sleep mode: %d\n", err);
 		return err;
 	}
-
-	msleep(100);
 
 	return 0;
 
