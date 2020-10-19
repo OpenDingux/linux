@@ -669,6 +669,8 @@ static void ingenic_drm_encoder_atomic_mode_set(struct drm_encoder *encoder,
 			}
 		}
 	}
+	
+	regmap_write(priv->map, 0x90, 0x33);
 
 	regmap_write(priv->map, JZ_REG_LCD_CFG, cfg);
 }
