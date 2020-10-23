@@ -201,31 +201,32 @@ static void ingenic_drm_crtc_update_timings(struct ingenic_drm *priv,
 	vpe = mode->vsync_end - mode->vsync_start;
 	vds = mode->vtotal - mode->vsync_start;
 	vde = vds + mode->vdisplay;
-	vt = mode->vtotal;
+	vt = vde + mode->vsync_start - mode->vdisplay;
 
 	hpe = mode->crtc_hsync_end - mode->crtc_hsync_start;
 	hds = mode->crtc_htotal - mode->crtc_hsync_start;
 	hde = hds + mode->crtc_hdisplay;
-	ht = mode->crtc_htotal;
+	ht = hde + mode->crtc_hsync_start - mode->crtc_hdisplay;
 
 	regmap_write(priv->map, JZ_REG_LCD_VSYNC,
-		     0 << JZ_LCD_VSYNC_VPS_OFFSET |
-		     vpe << JZ_LCD_VSYNC_VPE_OFFSET);
+		0 << JZ_LCD_VSYNC_VPS_OFFSET |
+		vpe << JZ_LCD_VSYNC_VPE_OFFSET);
 
 	regmap_write(priv->map, JZ_REG_LCD_HSYNC,
-		     0 << JZ_LCD_HSYNC_HPS_OFFSET |
-		     hpe << JZ_LCD_HSYNC_HPE_OFFSET);
+		0 << JZ_LCD_HSYNC_HPS_OFFSET |
+		hpe << JZ_LCD_HSYNC_HPE_OFFSET);
 
 	regmap_write(priv->map, JZ_REG_LCD_VAT,
-		     ht << JZ_LCD_VAT_HT_OFFSET |
-		     vt << JZ_LCD_VAT_VT_OFFSET);
+		ht << JZ_LCD_VAT_HT_OFFSET |
+		vt << JZ_LCD_VAT_VT_OFFSET);
 
 	regmap_write(priv->map, JZ_REG_LCD_DAH,
-		     hds << JZ_LCD_DAH_HDS_OFFSET |
-		     hde << JZ_LCD_DAH_HDE_OFFSET);
+		hds << JZ_LCD_DAH_HDS_OFFSET |
+		hde << JZ_LCD_DAH_HDE_OFFSET);
+
 	regmap_write(priv->map, JZ_REG_LCD_DAV,
-		     vds << JZ_LCD_DAV_VDS_OFFSET |
-		     vde << JZ_LCD_DAV_VDE_OFFSET);
+		vds << JZ_LCD_DAV_VDS_OFFSET |
+		vde << JZ_LCD_DAV_VDE_OFFSET);
 
 	if (priv->panel_is_sharp) {
 		regmap_write(priv->map, JZ_REG_LCD_PS, hde << 16 | (hde + 1));
@@ -672,8 +673,6 @@ static void ingenic_drm_encoder_atomic_mode_set(struct drm_encoder *encoder,
 			}
 		}
 	}
-	
-	regmap_write(priv->map, 0x90, 0x33);
 
 	regmap_write(priv->map, JZ_REG_LCD_CFG, cfg);
 	regmap_write(priv->map, JZ_REG_LCD_RGBC, rgbcfg);
@@ -696,10 +695,10 @@ static int ingenic_drm_encoder_atomic_check(struct drm_encoder *encoder,
 	case MEDIA_BUS_FMT_RGB888_3X8:
 	case MEDIA_BUS_FMT_GBR888_3X8:
 		mode->crtc_clock = mode->clock * 3;
-		mode->crtc_hsync_start = mode->hsync_start * 3;
-		mode->crtc_hsync_end = mode->hsync_end * 3;
+		mode->crtc_hsync_start = mode->hsync_start * 3 - mode->hdisplay * 2;
+		mode->crtc_hsync_end = mode->hsync_end * 3 - mode->hdisplay * 2;
 		mode->crtc_hdisplay = mode->hdisplay;
-		mode->crtc_htotal = mode->htotal * 3;
+		mode->crtc_htotal = mode->htotal * 3 - mode->hdisplay * 2;
 		return 0;
 	case MEDIA_BUS_FMT_RGB565_1X16:
 	case MEDIA_BUS_FMT_RGB666_1X18:
