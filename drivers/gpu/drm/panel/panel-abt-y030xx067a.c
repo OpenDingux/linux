@@ -309,12 +309,24 @@ static int y030xx067a_remove(struct spi_device *spi)
 }
 
 static const struct drm_display_mode y030xx067a_modes[] = {
-	{
+	{ /* 60 Hz */
 		.clock = 14400,
 		.hdisplay = 320,
 		.hsync_start = 320 + 10,
 		.hsync_end = 320 + 10 + 37,
 		.htotal = 320 + 10 + 37 + 33,
+		.vdisplay = 480,
+		.vsync_start = 480 + 84,
+		.vsync_end = 480 + 84 + 20,
+		.vtotal = 480 + 84 + 20 + 16,
+		.flags = DRM_MODE_FLAG_NHSYNC | DRM_MODE_FLAG_NVSYNC,
+	},
+	{ /* 50 Hz */
+		.clock = 14400,
+		.hdisplay = 320,
+		.hsync_start = 320 + 90,
+		.hsync_end = 320 + 90 + 37,
+		.htotal = 320 + 90 + 37 + 33,
 		.vdisplay = 480,
 		.vsync_start = 480 + 84,
 		.vsync_end = 480 + 84 + 20,
