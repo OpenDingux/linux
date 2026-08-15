@@ -146,7 +146,8 @@ static int *adc_joystick_get_chan_offsets(struct iio_channel *chans, int count)
 		ch = chans[idx].channel;
 		si = ch->scan_index;
 
-		if (si < 0 || !test_bit(si, indio_dev->active_scan_mask)) {
+		if (si < 0 || !indio_dev->active_scan_mask ||
+		    !test_bit(si, indio_dev->active_scan_mask)) {
 			offsets[idx] = -1;
 			continue;
 		}
